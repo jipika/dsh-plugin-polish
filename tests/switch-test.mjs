@@ -238,6 +238,18 @@ checkTrue("②f 指针标记模块有开关守卫",
 checkTrue("②f 标记作用域锚官方稳定钩子",
 	SRC_FOR_TABTIP.includes('const HOST = "[data-conversation-tabs]"'), true);
 
+/* ---------------- ②g 输入行右侧控制区间距收紧（2026-12-14，7b 段）
+ * 断言：① 默认注入 gap:4px、.dtb-btn width:24px、.wbsum-btn padding、模型触发器
+ * 规则（同时覆盖 menu 与 effort-slider 的 dialog）；② polishSurfaces=native 整段摘掉；
+ * ③ 不带 !important，确保 H5 (max-width:1023px) 与 Codex 快捷键规则可正常覆盖。 */
+const STD_CTRL_GAP = '[data-composer-card] [class*="_standardControls"]{gap:4px}';
+const MODEL_GAP_RULE = '[data-composer-card] [data-slot="conversation.input.model"] button:is([aria-haspopup="menu"],[aria-haspopup="dialog"]){padding-left:6px;margin-right:-4px}';
+checkTrue("②g 输入行右侧控制区 gap 收紧默认注入", ALL.css.includes(STD_CTRL_GAP), ALL.css.includes(STD_CTRL_GAP));
+checkTrue("②g 工具箱按钮收窄为 24px", ALL.css.includes('[data-composer-card] [data-slot="conversation.input.right"] .dtb-btn{width:24px}'), true);
+checkTrue("②g 模型触发器同时覆盖 menu 与 dialog", ALL.css.includes(MODEL_GAP_RULE), ALL.css.includes(MODEL_GAP_RULE));
+checkTrue("②g 旧 menu-only margin-inline:-6px 规则已替换", !ALL.css.includes('button[aria-haspopup="menu"]{margin-inline:-6px}'), true);
+checkTrue("②g Surfaces=native → 7b 段消失", !SURFACES_OFF.css.includes(STD_CTRL_GAP) && !SURFACES_OFF.css.includes(MODEL_GAP_RULE), true);
+
 /* ---------------------------------------------- 全部关闭时只剩基础段落 */
 
 const ALL_OFF = loadPlugin(CURRENT, {
