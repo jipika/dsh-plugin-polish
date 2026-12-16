@@ -1,5 +1,5 @@
 {
-  "name": "dsh-plugin-polish",
+  "name": "@jipika/dsh-plugin-polish",
   "icon": "./assets/icon.svg",
   "version": "0.7.0",
   "description": "Theme, motion and runtime performance layer for the DeepSeek Harness (dsh) Web UI: one motion scale, scoped DOM observers, stable native session scrolling, real QueueDock drag reorder (host-spliced), hidden scrollbars and third-party surfaces normalized onto the dsw-alias design tokens.",
@@ -27,5 +27,13 @@
       "inject": [],
       "platform": "web"
     }
-  }
+  },
+  "files": [
+    "lib",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "!**/*.bak*"
+  ]
 }
