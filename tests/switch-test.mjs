@@ -215,9 +215,14 @@ checkTrue("②e panelRow 用 *=（clsx 拼接尾巴会让 $= 失配，2026-10-24
 	ALL.css.includes('button[class*="_panelRow"]') && !ALL.css.includes('button[class$="_panelRow"]'), true);
 checkTrue("②e 旧 flex-basis 方案已退役（不存在）",
 	!ALL.css.includes('flex:1 1 calc(50% - 6px)'), true);
+checkTrue("②e 顶部菜单固定顶部（scrollport 行 4 占剩余高度 + 禁外层纵滚）",
+	ALL.css.includes('[data-sidebar-scrollport]{grid-template-rows:8px max-content 2px minmax(0,1fr)!important;overflow-y:hidden!important}'), true);
+checkTrue("②e regionArea 接管 100cqh 容器查询（会话/搜索/文件树贴合剩余高度）",
+	ALL.css.includes('[data-sidebar-scrollport] > [class*="_regionArea"]{container-type:size;height:100%;min-height:0}'), true);
 const SIDEBAR_PANELS_OFF = loadPlugin(CURRENT, { polishSidebarPanels: "native" });
 checkTrue("②e SidebarPanels=native → 该段消失",
-	!SIDEBAR_PANELS_OFF.css.includes('_panelList'), SIDEBAR_PANELS_OFF.css.includes('_panelList'));
+	!SIDEBAR_PANELS_OFF.css.includes('_panelList') && !SIDEBAR_PANELS_OFF.css.includes('[data-sidebar-scrollport]'),
+	SIDEBAR_PANELS_OFF.css.includes('_panelList') || SIDEBAR_PANELS_OFF.css.includes('[data-sidebar-scrollport]'));
 
 /* ---------------- ②f 会话 tab hover 气泡抑制（2026-10-27，1.8 段）
  * 反语义默认开：官方每个 tab 外面包了 Tooltip（ConversationSession.tsx:208），
@@ -262,7 +267,7 @@ const ALL_OFF = loadPlugin(CURRENT, {
 for (const gone of ["scrollbar-width:none", "content:'⠿'", "tabular-nums",
 	"[data-composer-card]{contain:style}", "data-polish-dragzone", "[class*=ant-] .ant-btn-primary{",
 	"data-polish-lb-bar", "polishMenuIn", '[class*="_button_"]', "polishLightboxIn",
-	'nav[class*="_panelList"]']) {
+	'nav[class*="_panelList"]', '[data-sidebar-scrollport]']) {
 	checkTrue(`③ 全关后不含 ${gone.slice(0, 24)}`, !ALL_OFF.css.includes(gone), ALL_OFF.css.includes(gone));
 }
 checkTrue("③ 全关后仍保留基础段（微交互 ::selection）",

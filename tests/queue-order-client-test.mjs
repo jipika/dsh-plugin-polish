@@ -5,8 +5,8 @@
  *
  *   ① 拖拽落点改变顺序后，确实向 /plugins/dsh-plugin-polish/queue-order
  *      发了一次 POST，body.ids 是**新**的 id 顺序（不是原顺序）；
- *   ② 队列里有 in-flight echo 行（data-submission-echo）时不发请求
- *      （echo 没有 host 身份，映射只能靠猜）；
+ *   ② 队列里有 in-flight echo 行（data-submission-echo）时：拖 echo 行不移动、
+ *      不发请求；拖 durable 行仍能精确映射（echo 不参与 rank）并正常上报；
  *   ③ DOM 行数与 inbox 条数不一致时不发请求；
  *   ④ host 回 4xx → 视觉顺序回退成 host/DOM 顺序；
  *   ⑤ host 回 5xx → 保留视觉顺序（回退修不了服务端问题）；
@@ -122,7 +122,10 @@ function selectorMatches(node, selector) {
 	if (selector === "[data-conversation-session]") return node.hasAttribute("data-conversation-session");
 	if (selector === "[data-submission-echo]") return node.hasAttribute("data-submission-echo");
 	if (selector === "ul[class$='_list']") return node.tagName === "UL" && cls.endsWith("_list");
+	/* 0.3.0+ 的类名是 `_hash_list`：插件改用子串匹配，stub 也要认。 */
+	if (selector === "ul[class*='_list']") return node.tagName === "UL" && cls.includes("_list");
 	if (selector === "[data-queue-dock] ul[class$='_list'] > li") return node.tagName === "LI";
+	if (selector === "[data-queue-dock] ul[class*='_list'] > li") return node.tagName === "LI";
 	return false;
 }
 
@@ -244,9 +247,24 @@ async function dragDown(env, from, to) {
 /* ------------------------------------------------------- ② echo 行存在 */
 
 {
-	const env = build({ rows: 3, echo: 1, respond: () => ({ status: 200, json: true }) });
+	/* 拖 echo 行：它不是任何 host 消息，不能参与排序，也不该上报。 */
+	const env = build({ rows: 2, echo: 1, respond: () => ({ status: 200, json: true }) });
+	const echoRow = env.list.children[2];
+	const before = [env.rows[0].style.order, env.rows[1].style.order, echoRow.style.order];
+	echoRow.fire("pointerdown", { button: 0, clientX: 20, clientY: 20, pointerId: 1, preventDefault() {} });
+	echoRow.fire("pointermove", { clientY: 90, pointerId: 1 });
+	echoRow.fire("pointerup", { pointerId: 1 });
+	await env.flush();
+	check("② 拖 echo 行不上报", env.requests.length, 0);
+	check("② 拖 echo 行后所有行位置不变", [env.rows[0].style.order, env.rows[1].style.order, echoRow.style.order], before);
+}
+{
+	/* 有 echo 行垫底时拖 durable 行：durable 行与 host id 仍一一对应，照常上报。 */
+	const env = build({ rows: 2, echo: 1, respond: () => ({ status: 200, json: true }) });
 	await dragDown(env, 0, 1);
-	check("② 有 echo 行时不上报（映射会靠猜）", env.requests.length, 0);
+	check("② 有 echo 时 durable 行照常上报", env.requests.length, 1);
+	check("② 上报的是 durable id 的新顺序", env.requests[0]?.body.ids, ["m1", "m0"]);
+	check("② echo 行固定垫底", env.list.children[2].style.order, "1000002");
 }
 
 /* ---------------------------------------------------- ③ 行数与 inbox 不符 */
